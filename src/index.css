@@ -169,6 +169,41 @@ dd { margin: .35rem 0 0; font-size: .82rem; line-height: 1.55; }
   .size-guide-layout { grid-template-columns: 1fr; }
   .size-lookup { grid-template-columns: 1fr 110px; }
 }
+.visit-section { grid-template-columns: 1fr 1fr; align-items: start; }
+.visit-copy { grid-column: 1; }
+.visit-image { grid-column: 2; grid-row: 1 / span 2; height: 420px; }
+.boutique-details { grid-column: 1; margin-top: 1.5rem; padding: 1.5rem; background: #292724; border: 1px solid rgb(216 203 184 / 28%); }
+.boutique-details h3, .fitting-panel h3 { margin: .5rem 0 1rem; font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.boutique-details address, .store-facts dd, .transit-note { color: #E5DED3; font-style: normal; font-size: .83rem; line-height: 1.8; }
+.store-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+.store-facts div { border-top: 1px solid rgb(216 203 184 / 35%); padding-top: .8rem; }
+.store-facts dt { color: #F0C3A8; }
+.store-facts dd { margin: .35rem 0 0; }
+.store-facts a { text-decoration: underline; text-underline-offset: 3px; }
+.transit-note { margin: 0; }
+.fitting-panel { grid-column: 1 / -1; margin-top: 2rem; padding: clamp(1.25rem, 4vw, 3rem); background: #EFEAE1; color: #1C1B19; }
+.fitting-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.25rem; max-width: 850px; }
+.form-field { display: grid; align-content: start; gap: .45rem; }
+.form-field label { font-size: .75rem; font-weight: 700; }
+.form-field label span { color: #625D56; font-weight: 400; }
+.form-field input, .form-field select, .form-field textarea { width: 100%; min-width: 0; border: 1px solid #BDB09D; border-radius: 0; padding: .8rem .85rem; color: #1C1B19; background: #F6F3EE; font: .85rem var(--font-sans); transition: border-color 180ms ease, box-shadow 180ms ease; }
+.form-field :is(input, select, textarea):focus-visible { outline: 2px solid #B56244; outline-offset: 2px; border-color: #91472F; }
+.form-field [aria-invalid="true"] { border-color: #A33D2B; }
+.form-field-wide, .form-hint { grid-column: 1 / -1; }
+.field-error { color: #8A3024; font-size: .72rem; line-height: 1.4; }
+.form-hint { margin: 0; color: #625D56; font-size: .72rem; }
+.fitting-form .button-primary, .booking-confirmation .button-primary { border: 0; cursor: pointer; justify-self: start; }
+.booking-confirmation { max-width: 620px; padding: clamp(1.25rem, 4vw, 2.5rem); background: #F6F3EE; border-left: 4px solid #78806A; }
+.booking-confirmation h4 { font: 400 clamp(1.6rem, 3vw, 2.3rem) var(--font-serif); margin: .4rem 0 1rem; }
+.booking-confirmation > p:not(.eyebrow) { color: #625D56; font-size: .85rem; line-height: 1.7; }
+.dialog-fitting { margin-top: .75rem; border: 0; cursor: pointer; }
+@media (max-width: 760px) {
+  .visit-section { grid-template-columns: 1fr; }
+  .visit-copy, .visit-image, .boutique-details, .fitting-panel { grid-column: 1; grid-row: auto; }
+  .visit-image { height: 70vw; min-height: 250px; }
+  .boutique-details { margin-top: 0; }
+  .fitting-form, .store-facts { grid-template-columns: 1fr; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

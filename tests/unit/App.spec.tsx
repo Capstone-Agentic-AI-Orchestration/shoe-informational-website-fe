@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 
-import { App } from '../../src/App';
+import { App, fittingRequestForModel, newFittingRequest, prepareFittingSubmission, validateFittingRequest } from '../../src/App';
 
 describe('App', () => {
   it('renders semantic storefront landmarks and editorial sections', () => {
@@ -85,5 +85,26 @@ describe('App', () => {
     expect(markup).toContain('alt="Kestrel All-Weather Trail');
     const styles = readFileSync('src/index.css', 'utf8');
     expect(styles).toContain('aspect-ratio: 16 / 9');
-  });
+      expect(markup).toContain('Request a fitting');
+      expect(fittingRequestForModel('Road Runner').model).toBe('Road Runner');
+      expect(fittingRequestForModel('Road Runner').fullName).toBe('');
+      for (const detail of ['184 Elizabeth Street', 'New York, NY 10012', 'Monday–Saturday', '(212) 555-0148', 'Spring Street', 'Broadway–Lafayette']) expect(markup).toContain(detail);
+      for (const id of ['fitting-name', 'fitting-email', 'fitting-model', 'fitting-size', 'fitting-date', 'fitting-notes']) expect(markup).toContain(`id="${id}"`);
+    });
+
+    it('validates required fields, email format, and future visit date', () => {
+      const blank = { fullName: '', email: '', model: '', shoeSize: '', visitDate: '', notes: '' };
+      expect(validateFittingRequest(blank, '2026-12-05')).toEqual({
+        fullName: 'Enter your full name.', email: 'Enter your email address.', model: 'Choose a preferred model.',
+        shoeSize: 'Choose your shoe size.', visitDate: 'Choose a visit date.',
+      });
+      expect(validateFittingRequest({ ...blank, fullName: 'Ari', email: 'bad-email', model: 'Road Runner', shoeSize: '8', visitDate: '2026-12-05' }, '2026-12-05')).toMatchObject({
+        email: 'Enter a valid email address.', visitDate: 'Choose a future visit date.',
+      });
+      const request = { ...blank, fullName: 'Ari', email: 'ari@example.com', model: 'Road Runner', shoeSize: '8', visitDate: '2026-12-06' };
+      expect(validateFittingRequest(request, '2026-12-05')).toEqual({});
+      expect(prepareFittingSubmission(request, '2026-12-05')).toEqual({ errors: {}, confirmation: request });
+      expect(prepareFittingSubmission(blank, '2026-12-05').confirmation).toBeNull();
+      expect(newFittingRequest()).toEqual(blank);
+    });
 });
