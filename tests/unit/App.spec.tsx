@@ -61,7 +61,19 @@ describe('App', () => {
     expect(markup).toContain('store-boutique.jpg');
   });
 
-  it('references all five brand photographs with descriptive alternatives and image ratios', () => {
+  it('renders the interactive size chart, fit notes, and labelled foot-length lookup', () => {
+      const markup = renderToString(<App />);
+      expect(markup).toContain('id="foot-length"');
+      expect(markup).toContain('type="number"');
+      for (const heading of ['US Men', 'US Women', 'EU', 'UK', 'CM']) expect(markup).toContain(heading);
+      expect(markup).toContain('aria-current="true"');
+      expect(markup).toContain('role="status"');
+      for (const name of ['Road Runner', 'Craft Leather Low-Top', 'All-Weather Trail']) expect(markup).toContain(name);
+      expect(markup).toContain('half a size up');
+      expect(markup).toContain('not a grading chart');
+    });
+
+    it('references all five brand photographs with descriptive alternatives and image ratios', () => {
     const markup = renderToString(<App />);
     for (const filename of ['hero-flagship.jpg', 'shoe-runner.jpg', 'shoe-leather.jpg', 'shoe-trail.jpg', 'store-boutique.jpg']) {
       expect(markup).toContain(`/images/${filename}`);

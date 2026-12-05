@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { lookupFootLength, sizeRows } from './sizeGuide';
+
 type Product = {
   name: string;
   category: 'Everyday' | 'Leather' | 'Trail';
@@ -25,6 +27,8 @@ export function App() {
   const [selected, setSelected] = useState<Product | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [footLength, setFootLength] = useState('25');
+  const sizeResult = lookupFootLength(Number(footLength));
   const dialogRef = useRef<HTMLDialogElement>(null);
   const menuRef = useRef<HTMLElement>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
@@ -101,7 +105,24 @@ export function App() {
             <ul className="material-list"><li><span>01</span><div><h3>Breathable knit</h3><p>Light, airy recycled yarn moves with you from the first step.</p></div></li><li><span>02</span><div><h3>Full-grain leather</h3><p>Supple, responsibly sourced hides develop a character all their own.</p></div></li><li><span>03</span><div><h3>All-weather traction</h3><p>Grounded rubber outsoles hold steady when the path turns uncertain.</p></div></li></ul>
           </div>
         </section>
-        <section id="sizing" className="planned-anchor" aria-label="Sizing guide"><span className="sr-only">Sizing guide coming soon</span></section>
+        <section id="sizing" className="sizing-section" aria-labelledby="sizing-title"><div className="section-heading sizing-heading"><div><p className="eyebrow">Find your footing</p><h2 id="sizing-title">A considered fit.</h2></div><p>Use foot length as a starting point. Our team can help fine-tune the fit in store.</p></div>
+            <div className="size-guide-layout">
+              <div className="size-chart-wrap">
+                <div className="size-lookup"><label htmlFor="foot-length">Your foot length <span>(cm)</span></label>
+                  <div className="lookup-control"><input id="foot-length" type="number" min={sizeRows[0].cm} max={sizeRows[sizeRows.length - 1].cm} step="0.1" value={footLength} onChange={(event) => setFootLength(event.target.value)} aria-describedby="length-help size-feedback" /><span>cm</span></div>
+                  <p id="length-help">Measure from heel to longest toe. Supported lengths: {sizeRows[0].cm}–{sizeRows[sizeRows.length - 1].cm} cm.</p>
+                  <p id="size-feedback" className={sizeResult.status === 'supported' ? 'size-feedback' : 'size-feedback is-out-of-range'} role="status" aria-live="polite">{sizeResult.status === 'supported' ? <>Suggested starting point: <strong>US Men {sizeResult.row.usMen}</strong> · EU {sizeResult.row.eu} · UK {sizeResult.row.uk}.</> : sizeResult.status === 'below-range' ? 'That length is below our supported range. Please enter 22–30 cm or visit us for a fitting.' : 'That length is above our supported range. Please enter 22–30 cm or visit us for a fitting.'}</p>
+                </div>
+                <div className="size-table-scroll"><table className="size-table"><caption>Approximate Kestrel size conversion. Use foot length as your guide.</caption>
+                  <thead><tr><th scope="col">US Men</th><th scope="col">US Women</th><th scope="col">EU</th><th scope="col">UK</th><th scope="col">CM</th></tr></thead>
+                  <tbody>{sizeRows.map((row) => { const recommended = sizeResult.status === 'supported' && sizeResult.row.cm === row.cm; return <tr key={row.cm} className={recommended ? 'is-recommended' : ''} aria-current={recommended ? 'true' : undefined}><td>{row.usMen}</td><td>{row.usWomen}</td><td>{row.eu}</td><td>{row.uk}</td><td>{row.cm.toFixed(1)}</td></tr>; })}</tbody>
+                </table></div><p className="size-note">Conversions are a consistent reference guide, not a grading chart. Fit can vary by foot shape and preferred feel.</p>
+              </div>
+              <aside className="fit-guidance" aria-labelledby="fit-title"><p className="eyebrow">Fit notes</p><h3 id="fit-title">Made for your stride.</h3><p className="fit-intro">Our starting recommendation is true to size. If you have wider feet, consider going up half a size for a little more room.</p>
+                <ul className="fit-list"><li><h4>Road Runner</h4><p>Choose your usual size for a secure everyday fit; wide feet may prefer half a size up.</p></li><li><h4>Craft Leather Low-Top</h4><p>Start true to size. For wider feet, half a size up can provide extra comfort.</p></li><li><h4>All-Weather Trail</h4><p>Start true to size for a close trail feel; wide feet may prefer half a size up.</p></li></ul>
+                <a className="sizing-visit-link" href="#visit">Try your size in store <span aria-hidden="true">↗</span></a>
+              </aside>
+            </div></section>
         <section id="visit" className="visit-section" aria-labelledby="visit-title">
           <div className="visit-copy"><p className="eyebrow">Come by, try them on</p><h2 id="visit-title">A better fit<br /><em>starts here.</em></h2><p>Our first flagship is a place to slow down, find your size, and meet the people behind the shoes.</p><a className="visit-link" href="#visit">Book an in-store fitting <span aria-hidden="true">↗</span></a></div>
           <figure className="visit-image"><img src="/images/store-boutique.jpg" alt="Inside the Kestrel Footwear flagship boutique, with shoes displayed on timber shelves" loading="lazy" /></figure>
