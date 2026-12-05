@@ -106,5 +106,16 @@ describe('App', () => {
       expect(prepareFittingSubmission(request, '2026-12-05')).toEqual({ errors: {}, confirmation: request });
       expect(prepareFittingSubmission(blank, '2026-12-05').confirmation).toBeNull();
       expect(newFittingRequest()).toEqual(blank);
+        const markup = renderToString(<App />);
+        expect(markup).toContain('aria-label="Footer navigation"');
+        for (const href of ['#collection', '#craft', '#sizing', '#visit']) expect(markup).toContain(`href="${href}"`);
+        expect(markup).toContain('Mon–Sat, 10 am–7 pm');
+        expect(markup).toContain('Sun, 11 am–5 pm');
+        expect(markup).toContain('© 2026 Kestrel Footwear');
+        expect(markup).toContain('184 Elizabeth Street · Nolita');
+        const html = readFileSync('index.html', 'utf8');
+        expect(html).toContain('<title>Kestrel Footwear — Good shoes. Grounded living.</title>');
+        expect(html).toMatch(/name="description" content="[^"]*Kestrel Footwear[^"]*"/);
+        expect(html).toContain('<meta name="theme-color" content="#F6F3EE"');
     });
 });
