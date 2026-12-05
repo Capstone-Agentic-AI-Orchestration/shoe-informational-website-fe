@@ -1,8 +1,20 @@
+import { readFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 
 import { App } from '../../src/App';
 
 describe('App', () => {
+  it('renders semantic storefront landmarks and editorial sections', () => {
+    const markup = renderToString(<App />);
+    expect(markup).toContain('href="#main-content"');
+    expect(markup).toContain('<header');
+    expect(markup).toContain('<nav');
+    expect(markup).toContain('<main id="main-content">');
+    expect(markup).toContain('<footer');
+    expect(markup).toContain('aria-labelledby="craft-title"');
+    expect(markup).toContain('aria-labelledby="visit-title"');
+  });
+
   it('renders the sticky showroom navigation and editorial hero content', () => {
     const markup = renderToString(<App />);
     expect(markup).toContain('Kestrel Footwear home');
@@ -14,7 +26,7 @@ describe('App', () => {
     expect(markup).toContain('Grounded living.');
     expect(markup).toContain('Explore the collection');
     expect(markup).toContain('Discover our craft');
-    expect(markup).toContain('hero-flagship.jpg');
+    expect(markup).toContain('/images/hero-flagship.jpg');
   });
 
   it('renders the three local silhouettes, filter controls, and collection empty state', () => {
@@ -25,6 +37,7 @@ describe('App', () => {
     for (const label of ['All', 'Everyday', 'Leather', 'Trail']) expect(markup).toContain(label);
     expect(markup).toContain('aria-pressed="true"');
     expect(markup).toContain('View details');
+    expect(markup.match(/class="product-card"/g)).toHaveLength(3);
   });
 
   it('includes product detail dialog semantics and specification fields', () => {
@@ -35,6 +48,7 @@ describe('App', () => {
     expect(markup).toContain('Materials');
     expect(markup).toContain('Available sizes');
     expect(markup).toContain('Indicative in-store price');
+    expect(markup).toContain('data-dialog-close');
   });
 
   it('presents the three materials and keeps the remaining flagship sections linked', () => {
@@ -47,11 +61,17 @@ describe('App', () => {
     expect(markup).toContain('store-boutique.jpg');
   });
 
-  it('references all five existing JPEG photographs with descriptive alternatives', () => {
+  it('references all five brand photographs with descriptive alternatives and image ratios', () => {
     const markup = renderToString(<App />);
     for (const filename of ['hero-flagship.jpg', 'shoe-runner.jpg', 'shoe-leather.jpg', 'shoe-trail.jpg', 'store-boutique.jpg']) {
       expect(markup).toContain(`/images/${filename}`);
     }
     expect(markup).toContain('alt="Inside the Kestrel Footwear flagship boutique');
+    expect(markup).toContain('alt="The Kestrel flagship collection arranged in warm natural light"');
+    expect(markup).toContain('alt="Kestrel Road Runner sneaker');
+    expect(markup).toContain('alt="Kestrel Craft Leather Low-Top');
+    expect(markup).toContain('alt="Kestrel All-Weather Trail');
+    const styles = readFileSync('src/index.css', 'utf8');
+    expect(styles).toContain('aspect-ratio: 16 / 9');
   });
 });
